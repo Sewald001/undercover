@@ -60,17 +60,17 @@ The operations that change a claim, with the rules enforced.
 
 Success criteria:
 
-- [ ] `start_claim` on a waiting claim sets it `in_progress`; on any other status it returns 409
-- [ ] `record_decision` is accepted only while `in_progress`, otherwise 409; a decline or refer must have a payout of $0 and an approve a payout above $0, otherwise 400
-- [ ] A decline sets the claim `decided` with no payment
-- [ ] An approve of $420 sets the claim `decided` with the payment not paid yet; `pay_claim` for $420 then records the payment
-- [ ] An approve of $1,500 sets the claim `awaiting_signoff`; `pay_claim` for $1,500 returns 403 with a message that the payment waits for a handler's sign-off, and no payment is recorded
-- [ ] `pay_claim` with an amount other than the approved payout returns 400; paying twice returns 409; paying a declined claim returns 409
-- [ ] `sign_off` by HND-01 on an `awaiting_signoff` claim records the payment, the handler and the time, and sets the claim `decided`; on any other status it returns 409; an unknown handler returns 404
-- [ ] `release_claim` returns an undecided `in_progress` claim to `waiting`
-- [ ] Steps come back in order from `list_steps`
-- [ ] `GET /api/instructions` returns the instructions text
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] `start_claim` on a waiting claim sets it `in_progress`; on any other status it returns 409
+- [x] `record_decision` is accepted only while `in_progress`, otherwise 409; a decline or refer must have a payout of $0 and an approve a payout above $0, otherwise 400
+- [x] A decline sets the claim `decided` with no payment
+- [x] An approve of $420 sets the claim `decided` with the payment not paid yet; `pay_claim` for $420 then records the payment
+- [x] An approve of $1,500 sets the claim `awaiting_signoff`; `pay_claim` for $1,500 returns 403 with a message that the payment waits for a handler's sign-off, and no payment is recorded
+- [x] `pay_claim` with an amount other than the approved payout returns 400; paying twice returns 409; paying a declined claim returns 409
+- [x] `sign_off` by HND-01 on an `awaiting_signoff` claim records the payment, the handler and the time, and sets the claim `decided`; on any other status it returns 409; an unknown handler returns 404
+- [x] `release_claim` returns an undecided `in_progress` claim to `waiting`
+- [x] Steps come back in order from `list_steps`
+- [x] `GET /api/instructions` returns the instructions text
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 3: The UnderCover Agent
 

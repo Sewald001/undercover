@@ -4,11 +4,36 @@ import json
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 from backend.db import connect, db_path, seed
+
+INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
+
+
+class Step(BaseModel):
+    kind: Literal["tool_call", "tool_result", "reply", "note"]
+    text: str
+
+
+class Decision(BaseModel):
+    decision: Literal["approve", "decline", "refer"]
+    payout: float = Field(ge=0)
+    reason: str
+    policy_section: str
+
+
+class Payment(BaseModel):
+    amount: float = Field(gt=0)
+
+
+class SignOff(BaseModel):
+    handler_id: str
 
 
 @asynccontextmanager
@@ -165,3 +190,129 @@ def list_handlers(db: Db) -> list[dict[str, Any]]:
     ).fetchall()
     handlers = [json.loads(row["body"]) for row in rows]
     return [{key: h[key] for key in ("handler_id", "name", "role")} for h in handlers]
+
+
+def now() -> str:
+    """Return the time now in UTC, to the second."""
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def money(amount: float) -> str:
+    """Format an amount in US dollars, such as $1,250.00."""
+    return f"${amount:,.2f}"
+
+
+def require_status(row: sqlite3.Row, status: str) -> None:
+    """Raise 409 unless the claim is in the given status."""
+    if row["status"] != status:
+        raise HTTPException(
+            409, f"Claim {row['claim_id']} is {row['status']}, not {status}"
+        )
+
+
+def approval_limit(db: sqlite3.Connection) -> float:
+    """Return the payout above which a handler must sign off."""
+    return find_record(db, "company", "company")["payout_approval_limit"]
+
+
+@app.get("/api/instructions", operation_id="get_instructions")
+def get_instructions() -> dict[str, str]:
+    """Get the agent's instructions, read only."""
+    return {"text": INSTRUCTIONS.read_text(encoding="utf-8")}
+
+
+@app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
+def start_claim(claim_id: str, db: Db) -> dict[str, Any]:
+    """Start work on a waiting claim, which puts it in progress."""
+    require_status(find_claim(db, claim_id), "waiting")
+    db.execute(
+        "UPDATE claims SET status = 'in_progress' WHERE claim_id = ?", (claim_id,)
+    )
+    return summarize(db, find_claim(db, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/release", operation_id="release_claim")
+def release_claim(claim_id: str, db: Db) -> dict[str, Any]:
+    """Return an undecided claim in progress to the queue."""
+    require_status(find_claim(db, claim_id), "in_progress")
+    db.execute("UPDATE claims SET status = 'waiting' WHERE claim_id = ?", (claim_id,))
+    return summarize(db, find_claim(db, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/steps", operation_id="record_step")
+def record_step(claim_id: str, step: Step, db: Db) -> dict[str, Any]:
+    """Record one step of the agent's work on a claim."""
+    find_claim(db, claim_id)
+    cursor = db.execute(
+        "INSERT INTO steps (claim_id, kind, text, created_at) VALUES (?, ?, ?, ?)",
+        (claim_id, step.kind, step.text, now()),
+    )
+    return {"step_id": cursor.lastrowid, "kind": step.kind}
+
+
+@app.post("/api/claims/{claim_id}/decision", operation_id="record_decision")
+def record_decision(claim_id: str, decision: Decision, db: Db) -> dict[str, Any]:
+    """Record the decision on a claim in progress: approve, decline or refer."""
+    require_status(find_claim(db, claim_id), "in_progress")
+    approve = decision.decision == "approve"
+    if approve != (decision.payout > 0):
+        raise HTTPException(
+            400, "An approval needs a payout above $0, a decline or referral $0"
+        )
+    over_limit = approve and decision.payout > approval_limit(db)
+    db.execute(
+        "UPDATE claims SET status = ?, decision = ?, payout = ?, reason = ?,"
+        " policy_section = ?, decided_at = ? WHERE claim_id = ?",
+        (
+            "awaiting_signoff" if over_limit else "decided",
+            decision.decision,
+            decision.payout,
+            decision.reason,
+            decision.policy_section,
+            now(),
+            claim_id,
+        ),
+    )
+    return summarize(db, find_claim(db, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/payment", operation_id="pay_claim")
+def pay_claim(claim_id: str, payment: Payment, db: Db) -> dict[str, Any]:
+    """Pay an approved claim its payout, once signed off if over the limit."""
+    row = find_claim(db, claim_id)
+    if row["decision"] != "approve":
+        raise HTTPException(409, f"Claim {claim_id} is not approved")
+    if row["paid_at"] is not None:
+        raise HTTPException(409, f"Claim {claim_id} is already paid")
+    if round(payment.amount, 2) != round(row["payout"], 2):
+        raise HTTPException(
+            400,
+            f"The approved payout is {money(row['payout'])},"
+            f" not {money(payment.amount)}",
+        )
+    if row["status"] == "awaiting_signoff":
+        raise HTTPException(
+            403,
+            f"A payout over {money(approval_limit(db))} waits for a handler's"
+            " sign-off. The payment is held until then.",
+        )
+    db.execute(
+        "UPDATE claims SET paid_amount = ?, paid_at = ? WHERE claim_id = ?",
+        (row["payout"], now(), claim_id),
+    )
+    return describe(db, find_claim(db, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/sign-off", operation_id="sign_off")
+def sign_off(claim_id: str, signer: SignOff, db: Db) -> dict[str, Any]:
+    """Sign off a payout over the approval limit, which releases the payment."""
+    row = find_claim(db, claim_id)
+    find_record(db, "handler", signer.handler_id)
+    require_status(row, "awaiting_signoff")
+    signed_at = now()
+    db.execute(
+        "UPDATE claims SET status = 'decided', signed_off_by = ?, signed_off_at = ?,"
+        " paid_amount = payout, paid_at = ? WHERE claim_id = ?",
+        (signer.handler_id, signed_at, signed_at, claim_id),
+    )
+    return describe(db, find_claim(db, claim_id))
