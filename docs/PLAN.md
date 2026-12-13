@@ -135,6 +135,6 @@ Success criteria:
 
 Success criteria:
 
-- [ ] `npm run e2e` passes twice in a row, and the working database is unchanged afterwards
-- [ ] `docs/STATUS.md` lists every command above and what each does
-- [ ] `npm run check` passes in full
+- [x] `npm run e2e` passes twice in a row, and the working database is unchanged afterwards
+- [x] `docs/STATUS.md` lists every command above and what each does
+- [x] `npm run check` passes in full
