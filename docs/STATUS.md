@@ -7,7 +7,7 @@ The claims pilot, built in phases from `docs/PLAN.md`.
 - **Phase 1, data and read-only API:** a SQLite database seeded from `data/` (never `data/evals/`), and operations that read the queue, a claim, its steps, a policy with its plan, a customer's claim history, the policy wording and the handlers.
 - **Phase 2, workflow and the payment rule:** operations to start a claim, record the agent's steps, record a decision, pay, sign off and release a claim. Claims move from waiting to in progress, then to decided, or to awaiting sign-off when an approved payout is over the $1,000 limit in `data/company.json`. The backend refuses to pay such a claim until a handler signs off, and signing off releases the payment.
 - **Phase 3, the UnderCover Agent:** a LangChain agent on OpenRouter whose tools call the API: it reads the claim, policy, claim history and policy wording, records a decision with a reason and a policy section, and pays. Its instructions are in `backend/instructions.md`, served by the API. Each tool call, result and reply is recorded as a step. A refusal from the backend comes back to the agent as a message, and a run that ends without a decision returns the claim to the queue. First full run: 15 approved, 6 declined, 3 referred, 3 awaiting sign-off, in 2.5 minutes.
-- `dashboard/`: still the skeleton page that shows whether the backend is up.
+- **Phase 4, the dashboard's queue and instructions:** the queue with a count for each status, refreshed every three seconds, and the agent's instructions, read only, in the brand from `docs/BRAND.md` in light and dark mode.
 
 ## Commands
 

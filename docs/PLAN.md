@@ -104,11 +104,11 @@ The look, the queue and the instructions page.
 
 Success criteria:
 
-- [ ] Vitest: the queue renders rows and status counts from a stubbed API; the instructions page renders the text; money formats as $1,250.00
-- [ ] In the browser (Playwright MCP): the queue shows all 25 claims in order, with status badges in the brand colors and the counts matching the claims
-- [ ] In the browser: the instructions page shows the agent's instructions, with no way to edit them
-- [ ] In the browser: the fonts are Plus Jakarta Sans, Cormorant Garamond (one accent) and IBM Plex Mono, and dark mode uses the dark surfaces
-- [ ] `npm run check:ts` passes with coverage at 80% or more
+- [x] Vitest: the queue renders rows and status counts from a stubbed API; the instructions page renders the text; money formats as $1,250.00
+- [x] In the browser (Playwright MCP): the queue shows all 25 claims in order, with status badges in the brand colors and the counts matching the claims
+- [x] In the browser: the instructions page shows the agent's instructions, with no way to edit them
+- [x] In the browser: the fonts are Plus Jakarta Sans, Cormorant Garamond (one accent) and IBM Plex Mono, and dark mode uses the dark surfaces
+- [x] `npm run check:ts` passes with coverage at 80% or more
 
 ## Phase 5: Dashboard, the claim page
 
