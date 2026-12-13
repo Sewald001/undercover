@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ClaimPage } from "./ClaimPage";
 import { InstructionsPage } from "./InstructionsPage";
 import { QueuePage } from "./QueuePage";
 
@@ -8,6 +9,8 @@ function currentRoute(): string {
 
 function Page({ route }: Readonly<{ route: string }>) {
   if (route === "/instructions") return <InstructionsPage />;
+  const claimId = /^\/claims\/([\w-]+)$/.exec(route)?.[1];
+  if (claimId) return <ClaimPage key={claimId} claimId={claimId} />;
   return <QueuePage />;
 }
 

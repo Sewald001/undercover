@@ -416,3 +416,7 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.panel h3 {
+  margin-top: 1.25rem;
+}

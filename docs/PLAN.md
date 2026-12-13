@@ -121,11 +121,11 @@ Each claim in full, the agent's work step by step, and sign-off.
 
 Success criteria:
 
-- [ ] Vitest: a decided claim shows its decision, reason, section and payment; the steps render in order; an awaiting-sign-off claim shows the sign-off control, and signing off calls the API and refreshes
-- [ ] In the browser: CLM-1001 shows the full claim, the agent's decision and its steps
-- [ ] In the browser: after `uv run -m backend.seed`, the steps of a claim appear one after another while `uv run -m agent CLM-1002` runs, without reloading the page
-- [ ] In the browser: a claim awaiting sign-off says the payment waits for a handler; after signing off as Dana Whitfield it shows `decided` and paid, and the queue agrees
-- [ ] `npm run check:ts` passes
+- [x] Vitest: a decided claim shows its decision, reason, section and payment; the steps render in order; an awaiting-sign-off claim shows the sign-off control, and signing off calls the API and refreshes
+- [x] In the browser: CLM-1001 shows the full claim, the agent's decision and its steps
+- [x] In the browser: after `uv run -m backend.seed`, the steps of a claim appear one after another while `uv run -m agent CLM-1002` runs, without reloading the page
+- [x] In the browser: a claim awaiting sign-off says the payment waits for a handler; after signing off as Dana Whitfield it shows `decided` and paid, and the queue agrees
+- [x] `npm run check:ts` passes
 
 ## Phase 6: End-to-end tests and handover
 

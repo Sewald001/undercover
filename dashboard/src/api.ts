@@ -155,3 +155,10 @@ export function formatType(claimType: string): string {
   const words = claimType.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+export function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+}
