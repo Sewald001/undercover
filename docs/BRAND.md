@@ -4,33 +4,35 @@
 
 From Google Fonts:
 
-- **Headings and body**: Instrument Sans
-- **Accent (a tagline or a quote)**: Instrument Serif
-- **Code, numbers and identifiers**: JetBrains Mono
+- **Headings and body**: Plus Jakarta Sans
+- **Accent (a tagline or a quote)**: Cormorant Garamond, italic
+- **Code, numbers and identifiers**: IBM Plex Mono
 
 ## Colors
 
-- **Primary**: Sea Green `#06D6A0`, Midnight text
-- **Secondary**: Marigold `#FFC145`, Midnight text
-- **Tertiary**: Coral `#F78C6B`, Midnight text
-- **Information**: Cerulean `#118AB2`, white text
-- **Highlight or alert**: Raspberry `#EF476F`, white text
-- **Ink on light backgrounds**: Midnight `#073B4C`
-- **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
+- **Primary**: Jade `#0F7B6C`, white text
+- **Secondary**: Champagne `#C9A227`, Navy text
+- **Tertiary**: Terracotta `#A84E36`, white text
+- **Information**: Sapphire `#2C5DA8`, white text
+- **Alert**: Garnet `#9B2242`, white text
+- **Ink on light backgrounds**: Navy `#0B1F3A`
+- **Ink on dark backgrounds**: Ivory `#F3EEE3`
 
-Use Sea Green, Marigold and Coral when three things sit side by side, such as a claim's states or chart series. Add Cerulean fourth and Raspberry fifth.
+Use Jade, Champagne and Terracotta when three things sit side by side, such as a claim's states or chart series. Add Sapphire fourth and Garnet fifth. Garnet means a problem and nothing else.
 
 ## Surfaces
 
-- **Light mode**: page background `#F0F4F5`, white panels and cards
-- **Dark mode**: page background `#04232E`, black panels and cards
+- **Light mode**: page background `#F7F4EE`, white panels and cards
+- **Dark mode**: page background `#0A1628`, panels and cards `#111F36`
 
-Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body text on light backgrounds and lighten them on dark ones.
+Panels are rounded with a soft shadow and no outline. Champagne is too light for text on light backgrounds: use `#8A6D12` there. On dark backgrounds, use Jade `#3FB8A4` and Terracotta `#E08A70` for text.
 
 ## Avoid
 
 - Borders on one edge of a panel, and thin lines across the top of the page
 - Heavy use of gradient fills
+- Champagne as a large fill; keep it for small accents, badges and key figures
+- More than one serif accent per screen
 
 ## Tone
 
