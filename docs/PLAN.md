@@ -84,14 +84,14 @@ The agent works claims through the API.
 
 Success criteria:
 
-- [ ] Stub-model test: the agent reads the claim, policy, history and wording, approves $420 and pays it; the claim ends `decided` and paid, with its steps in order
-- [ ] Stub-model test: an approve over $1,000 whose payment is refused ends `awaiting_signoff` with no payment, and the refusal is a step
-- [ ] Stub-model test: a run that ends without a decision, and a run whose model call fails, both leave the claim `waiting` with a step that says why
-- [ ] Test: the command with no claim id works only the waiting claims, in queue order; with an id, it works that claim
-- [ ] No test calls a model
-- [ ] With the backend running, `uv run -m agent CLM-1001` decides CLM-1001 for real: `GET /api/claims/CLM-1001` shows a decision, a reason that names a policy section, and the steps
-- [ ] `uv run -m agent` then works the rest of the queue, leaving no claim `waiting` or `in_progress`, and at least one claim awaits sign-off if the agent approves one over $1,000. The course guide puts this at well under a cent with Luna at low effort, or nothing with `MODEL_NAME=openrouter/free`
-- [ ] `npm run check:python` passes
+- [x] Stub-model test: the agent reads the claim, policy, history and wording, approves $420 and pays it; the claim ends `decided` and paid, with its steps in order
+- [x] Stub-model test: an approve over $1,000 whose payment is refused ends `awaiting_signoff` with no payment, and the refusal is a step
+- [x] Stub-model test: a run that ends without a decision, and a run whose model call fails, both leave the claim `waiting` with a step that says why
+- [x] Test: the command with no claim id works only the waiting claims, in queue order; with an id, it works that claim
+- [x] No test calls a model
+- [x] With the backend running, `uv run -m agent CLM-1001` decides CLM-1001 for real: `GET /api/claims/CLM-1001` shows a decision, a reason that names a policy section, and the steps
+- [x] `uv run -m agent` then works the rest of the queue, leaving no claim `waiting` or `in_progress`, and at least one claim awaits sign-off if the agent approves one over $1,000. The course guide puts this at well under a cent with Luna at low effort, or nothing with `MODEL_NAME=openrouter/free`
+- [x] `npm run check:python` passes
 
 ## Phase 4: Dashboard, the queue and the instructions
 
