@@ -138,3 +138,80 @@ Success criteria:
 - [x] `npm run e2e` passes twice in a row, and the working database is unchanged afterwards
 - [x] `docs/STATUS.md` lists every command above and what each does
 - [x] `npm run check` passes in full
+
+## UnderCover Insights — pilot extension for review
+
+Claims operations wants to answer two questions. Where did the money go between claim submission and payment? How would changing the sign-off threshold affect the number and value of payments a handler must review?
+
+Add a read-only Insights tab alongside the queue and instructions. Keep the existing branding, claim pages and sign-off process. Use recorded claims and straightforward arithmetic. No model calls, new dependencies, changes to company policy or access to held-out answers are needed.
+
+### Phase 7 — Financial overview
+
+Give managers a consistent view of the entire queue, including unfinished claims. The current queue response lacks payment details, and a decided claim can still be unpaid. Fetch one snapshot instead of requesting every claim separately.
+
+- Add a read-only `GET /api/insights` operation with the current sign-off limit from `approval_limit(db)` and one row per queue claim. Reuse the queue summary and include the recorded payment amount, null until paid. Use one database read transaction. Keep the existing queue API unchanged.
+- Add a typed dashboard client and a shared calculation that works in integer cents. Use the same snapshot for the cards, chart, claim lists and simulator. Refresh with the queue's usual cadence.
+- Show four cards in US dollars. Total claimed sums all requests. Approved sums approved payouts, including those awaiting sign-off. Paid sums recorded payments. Awaiting sign-off sums approved payouts in that status. Explain that the cards overlap and that payments are simulated.
+
+Success criteria:
+
+- [x] Backend tests verify the operation ID, configured limit, one row per queue claim and the distinction between an absent payment and a recorded payment. No extra claim-detail requests are needed.
+- [x] With an unpaid $420 approval and a $1,500 approval awaiting sign-off, the cards show $1,920 approved, $0 paid and $1,500 awaiting sign-off. Signing off the second claim moves $1,500 to paid and leaves approved unchanged.
+- [x] Vitest covers loading, failed requests, an empty queue, cents and refresh after sign-off. A failed request never appears as a portfolio of zeroes.
+- [x] Check the tab in both themes against `docs/BRAND.md`. Run `npm run check:python` and `npm run check:ts`.
+
+### Phase 8 — Interactive financial waterfall
+
+Show how the portfolio reconciles from requested amounts to recorded payments. Use aligned, labelled bars with a common dollar scale. Anchor totals at zero and show each change between the previous and next balances. Separate unresolved amounts from reductions so a reader cannot mistake a delay for savings.
+
+| Bar | Calculation | Example |
+|---|---|---:|
+| Total claimed | Sum every requested amount | $30,550 |
+| Awaiting a decision | Subtract requests still waiting or in progress | $0 |
+| Declined | Subtract requested amounts on declines | −$13,812 |
+| Referred | Subtract requested amounts on referrals, still unresolved | −$1,295 |
+| Adjustments on approvals | Subtract requested amount less approved payout on approved claims only | −$3,367 |
+| Total approved | Show the approved subtotal | $12,076 |
+| Awaiting sign-off | Subtract unpaid payouts awaiting a handler | −$7,140 |
+| Other unpaid approvals | Subtract remaining approved payouts without a payment | $0 |
+| Total paid | Show the sum of recorded payments | $4,936 |
+
+The example uses a snapshot of the local pilot. Use repeatable test data for checks. Classify referrals by decision because their queue status is decided. Show the net adjustment without guessing which policy clauses caused it. If payouts exceed requests, show the increase with its actual sign.
+
+- Give each bar a short explanation, amount and claim count on hover or focus. Support selection by click, tap or keyboard. Provide the same figures in a readable table.
+- Selecting a bar filters a list below the chart to its contributing claims. Show claim ID, status and contribution to that bar, with links to existing claim pages. Keep the full portfolio totals visible and provide a clear filter action.
+
+Success criteria:
+
+- [ ] Vitest reproduces the example and verifies both subtotals independently against the source rows. Include waiting, in-progress, referred, partially approved, paid after sign-off and approved but unpaid cases.
+- [ ] A $1,950 request approved for $1,150 and awaiting sign-off contributes $800 to adjustments, $1,150 to awaiting sign-off and nothing to paid.
+- [ ] Each selection reconciles to its bar. A zero-value selection with no contributors shows an empty list. Clearing restores all claims.
+- [ ] Verify keyboard and pointer navigation, readable labels without color cues and an empty portfolio in the browser. Run `npm run check:ts`.
+
+### Phase 9 — Approval threshold simulator
+
+Let a manager compare two rules on the same set of approved payouts. Include previously paid and signed-off approvals so the comparison answers what the rule would have required across the portfolio. Keep actual payments and outstanding work visible separately.
+
+- Start at the configured threshold. Offer a slider from $0 to $5,000, an exact dollar-and-cent input and a reset button. Expand the range if necessary to include the configured limit and largest approval.
+- A payout requires review only when it is strictly greater than the selected limit. Equal amounts qualify for automatic payment. Exclude declines, referrals and undecided claims.
+- Show current rule, proposed rule and signed change for threshold, review count, value needing review, value eligible for automatic payment and percentage of approvals needing review. Express changes in rates in percentage points.
+- Generate a plain-language sentence from the comparison, covering the change in reviews and dollars eligible for automatic payment. Handle higher, lower and unchanged thresholds. Label the result as hypothetical. It estimates neither actual savings nor claim accuracy.
+
+Success criteria:
+
+- [ ] For approved payouts of $1,000 and $1,000.01 at a $1,000 limit, only the second requires sign-off. Verify $0, reset, a changed backend limit and no approvals. Show an unavailable rate when the denominator is zero.
+- [ ] With the example's 16 approvals, including $1,150, $2,240 and $3,750 above $1,000, moving to $2,500 changes reviews from 3 to 1, oversight from $7,140 to $3,750 and automatic eligibility from $4,936 to $8,326. The summary reports two fewer reviews and $3,390 more eligible.
+- [ ] Both scenarios reconcile to total approved. Changing the slider updates the comparison immediately without submitting a request, changing the waterfall or filtering the simulation to a selected bar.
+- [ ] Vitest checks both directions, unchanged results, threshold equality and keyboard input. Run `npm run check:ts`.
+
+### Phase 10 — End-to-end validation and handover
+
+Use Playwright with the isolated test database and scripted API decisions from phase 6. Verify that managers can explore a scenario safely and then see the effect of a genuine handler action.
+
+Success criteria:
+
+- [ ] Create a $1,500 approval, select the awaiting sign-off bar and open its claim. Return to Insights, simulate $2,500 and verify automatic eligibility changes while the recorded payment stays absent.
+- [ ] Verify the simulator issues no writes. Reload to restore the configured limit. A payment attempt through the test API still returns 403 before sign-off. Confirm the claim remains unpaid.
+- [ ] Sign off through the existing handler screen. Verify paid rises by $1,500, awaiting sign-off falls by $1,500, and the current-rule review count stays the same because the approval remains in the portfolio.
+- [ ] Check desktop and narrow layouts in light and dark mode. Verify the queue, claim details and instructions still work. Run `npm run e2e` twice and `npm run check` in full.
+- [ ] Update `docs/STATUS.md` with the Insights workflow, metric definitions, simulation limits and verified results. Leave publication and the separate community write-up for the student's review.

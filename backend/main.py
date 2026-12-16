@@ -316,3 +316,17 @@ def sign_off(claim_id: str, signer: SignOff, db: Db) -> dict[str, Any]:
         (signer.handler_id, signed_at, signed_at, claim_id),
     )
     return describe(db, find_claim(db, claim_id))
+
+
+@app.get("/api/insights", operation_id="get_insights")
+def get_insights(db: Db) -> dict[str, Any]:
+    """Read the current approval limit and queue with recorded payment amounts."""
+    db.execute("BEGIN")
+    limit = approval_limit(db)
+    rows = db.execute("SELECT * FROM claims ORDER BY position")
+    return {
+        "approval_limit": limit,
+        "claims": [
+            {**summarize(db, row), "paid_amount": row["paid_amount"]} for row in rows
+        ],
+    }

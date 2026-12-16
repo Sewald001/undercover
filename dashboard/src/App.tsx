@@ -1,3 +1,4 @@
+import { InsightsPage } from "./InsightsPage";
 import { useEffect, useState } from "react";
 import { ClaimPage } from "./ClaimPage";
 import { InstructionsPage } from "./InstructionsPage";
@@ -8,6 +9,7 @@ function currentRoute(): string {
 }
 
 function Page({ route }: Readonly<{ route: string }>) {
+  if (route === "/insights") return <InsightsPage />;
   if (route === "/instructions") return <InstructionsPage />;
   const claimId = /^\/claims\/([\w-]+)$/.exec(route)?.[1];
   if (claimId) return <ClaimPage key={claimId} claimId={claimId} />;
@@ -37,6 +39,12 @@ export function App() {
         <nav aria-label="Main">
           <a href="#/" aria-current={route === "/" ? "page" : undefined}>
             Queue
+          </a>
+          <a
+            href="#/insights"
+            aria-current={route === "/insights" ? "page" : undefined}
+          >
+            Insights
           </a>
           <a
             href="#/instructions"

@@ -19,3 +19,7 @@ The agent's first full run of the queue: 15 approved, 6 declined, 3 referred, wi
 - `uv run -m agent CLM-1001`: work one claim. The agent uses `openai/gpt-6-luna` at low effort, or the model in `MODEL_NAME`, such as `openrouter/free`.
 - `uv run -m backend.seed`: rebuild the database from `data/`, which clears every decision, step and payment.
 - `npm run check`: every check, including the end-to-end tests.
+
+## Insights
+
+Open Insights from the dashboard. GET /api/insights refreshes every three seconds. Total claimed covers all requests. Approved includes paid and unpaid approvals. Paid counts recorded simulated payments. Awaiting sign-off counts payouts still held for a handler.

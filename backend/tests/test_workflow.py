@@ -142,3 +142,15 @@ def test_unknown_step_kind_is_rejected(client):
 
 def test_instructions(client):
     assert client.get("/api/instructions").json()["text"].startswith("You are")
+
+
+def test_insights_snapshot(client):
+    operation = client.get("/openapi.json").json()["paths"]["/api/insights"]["get"]
+    assert operation["operationId"] == "get_insights"
+    decide(client, "approve", 420)
+    snapshot = client.get("/api/insights").json()
+    assert snapshot["approval_limit"] == 1000
+    queue = client.get("/api/claims").json()
+    assert snapshot["claims"] == [{**row, "paid_amount": None} for row in queue]
+    client.post(f"{CLAIM}/payment", json={"amount": 420})
+    assert client.get("/api/insights").json()["claims"][0]["paid_amount"] == 420

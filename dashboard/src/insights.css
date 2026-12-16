@@ -1,0 +1,36 @@
+.insights .counts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.insights .count-number {
+  font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  overflow-wrap: anywhere;
+}
+.metric-paid strong {
+  color: var(--jade-text);
+}
+.metric-held strong {
+  color: var(--champagne-text);
+}
+.metric-approved strong {
+  color: var(--terracotta-text);
+}
+.masthead,
+.masthead nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .shell {
+    padding: 1rem;
+  }
+  .masthead nav {
+    margin-left: 0;
+    gap: 0.2rem;
+  }
+  .masthead nav a {
+    padding: 0.4rem;
+    font-size: 0.86rem;
+  }
+  .insights .panel {
+    padding: 1rem;
+  }
+}
