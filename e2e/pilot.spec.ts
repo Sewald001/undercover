@@ -64,10 +64,40 @@ test("a payout over the limit is held until a handler signs off", async ({
   request,
 }) => {
   await decide(request, "CLM-1005", "approve", 1500);
+  await page.goto("/#/insights");
+  const totals = page.getByLabel("Portfolio totals");
+  await expect(totals.locator(".metric-held strong")).toHaveText("$1,500.00");
+  await expect(totals.locator(".metric-paid strong")).toHaveText("$0.00");
+  await page.getByRole("button", { name: /Awaiting sign-off/ }).click();
+  await page.getByRole("link", { name: "CLM-1005" }).click();
+  await expect(page.getByLabel("Handler")).toBeVisible();
+  await page.getByRole("link", { name: "Insights" }).click();
+  const writes: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() !== "GET") writes.push(req.url());
+  });
+  const reviews = page
+    .getByRole("row", { name: /Mandatory reviews/ })
+    .getByRole("cell");
+  await page.getByRole("spinbutton").fill("2500");
+  await expect(reviews).toHaveText(["1", "0", "-1"]);
+  await expect(
+    page
+      .getByRole("row", { name: /Eligible for automatic payment/ })
+      .getByRole("cell"),
+  ).toHaveText(["$0.00", "$1,500.00", "+$1,500.00"]);
+  await page.reload();
+  await expect(page.getByRole("spinbutton")).toHaveValue("1000");
+  expect(writes).toEqual([]);
   const payment = await request.post("/api/claims/CLM-1005/payment", {
     data: { amount: 1500 },
   });
   expect(payment.status()).toBe(403);
+  const claim = await request.get("/api/claims/CLM-1005");
+  expect(await claim.json()).toMatchObject({
+    payment: null,
+    status: "awaiting_signoff",
+  });
 
   await page.goto("/#/claims/CLM-1005");
   await expect(
@@ -85,6 +115,10 @@ test("a payout over the limit is held until a handler signs off", async ({
   await expect(
     page.getByRole("row", { name: /CLM-1005/ }).getByText("Decided"),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Insights" }).click();
+  await expect(totals.locator(".metric-held strong")).toHaveText("$0.00");
+  await expect(totals.locator(".metric-paid strong")).toHaveText("$1,500.00");
+  await expect(reviews).toHaveText(["1", "1", "0"]);
 });
 
 test("the instructions page shows the agent's instructions", async ({

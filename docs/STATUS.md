@@ -27,3 +27,5 @@ Open Insights from the dashboard. GET /api/insights refreshes every three second
 Select a waterfall bar to see its contributing claims and open a claim by ID. Clear the filter to restore the full list. Negative contributions remove amounts from the running balance. Referrals and waiting claims remain unresolved. Approval adjustments show net differences without assigning causes.
 
 Use the slider or enter a dollar amount to compare mandatory review counts, dollar exposure, automatic eligibility and review rates. All approvals, even signed and paid ones, are compared against both thresholds. Only payouts strictly above a threshold count as reviews. Reset or reload to restore the company limit. Scenarios stay in the browser and estimate neither savings nor accuracy.
+
+Verified with npm run check (43 Python tests, 26 dashboard tests and 9 browser tests). The browser suite also passed twice independently, including light and dark layouts at 375 and 1280 pixels. Simulating a $2,500 threshold left the $1,500 test payout blocked until handler sign-off. The working database checksum was unchanged.

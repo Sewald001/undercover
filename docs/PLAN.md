@@ -210,8 +210,8 @@ Use Playwright with the isolated test database and scripted API decisions from p
 
 Success criteria:
 
-- [ ] Create a $1,500 approval, select the awaiting sign-off bar and open its claim. Return to Insights, simulate $2,500 and verify automatic eligibility changes while the recorded payment stays absent.
-- [ ] Verify the simulator issues no writes. Reload to restore the configured limit. A payment attempt through the test API still returns 403 before sign-off. Confirm the claim remains unpaid.
-- [ ] Sign off through the existing handler screen. Verify paid rises by $1,500, awaiting sign-off falls by $1,500, and the current-rule review count stays the same because the approval remains in the portfolio.
-- [ ] Check desktop and narrow layouts in light and dark mode. Verify the queue, claim details and instructions still work. Run `npm run e2e` twice and `npm run check` in full.
-- [ ] Update `docs/STATUS.md` with the Insights workflow, metric definitions, simulation limits and verified results. Leave publication and the separate community write-up for the student's review.
+- [x] Create a $1,500 approval, select the awaiting sign-off bar and open its claim. Return to Insights, simulate $2,500 and verify automatic eligibility changes while the recorded payment stays absent.
+- [x] Verify the simulator issues no writes. Reload to restore the configured limit. A payment attempt through the test API still returns 403 before sign-off. Confirm the claim remains unpaid.
+- [x] Sign off through the existing handler screen. Verify paid rises by $1,500, awaiting sign-off falls by $1,500, and the current-rule review count stays the same because the approval remains in the portfolio.
+- [x] Check desktop and narrow layouts in light and dark mode. Verify the queue, claim details and instructions still work. Run `npm run e2e` twice and `npm run check` in full.
+- [x] Update `docs/STATUS.md` with the Insights workflow, metric definitions, simulation limits and verified results. Leave publication and the separate community write-up for the student's review.
