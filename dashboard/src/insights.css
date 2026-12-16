@@ -136,3 +136,51 @@
     height: 0.5rem;
   }
 }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.controls label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.controls input[type="number"] {
+  display: block;
+  width: 10rem;
+  padding: 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: 1rem var(--mono);
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  margin-top: 0.35rem;
+}
+.controls input[type="range"] {
+  accent-color: var(--jade-text);
+  flex: 1;
+  min-width: 9rem;
+}
+.outlook {
+  color: var(--jade-text);
+  font-weight: 600;
+}
+.comparison {
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+}
+.comparison tbody th {
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .controls label {
+    width: 100%;
+  }
+  .comparison th,
+  .comparison td,
+  .comparison .amount {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.3rem;
+  }
+}

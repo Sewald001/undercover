@@ -44,3 +44,20 @@ test("waterfall supports keyboard, pointer and an empty portfolio", async ({
     page.getByRole("heading", { name: "All claims · 0" }),
   ).toBeVisible();
 });
+
+test("keyboard controls adjust cents and reset to the configured threshold", async ({
+  page,
+}) => {
+  await page.route("**/api/insights", async (route) => {
+    await route.fulfill({ json: { claims: [], approval_limit: 1250 } });
+  });
+  await page.goto("/#/insights");
+  const slider = page.getByRole("slider");
+  await slider.press("ArrowRight");
+  await expect(page.getByRole("spinbutton")).toHaveValue("1250.01");
+  await slider.press("Home");
+  await expect(page.getByRole("spinbutton")).toHaveValue("0");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(slider).toHaveValue("1250");
+  await expect(page.getByText("N/A")).toHaveCount(3);
+});

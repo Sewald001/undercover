@@ -199,10 +199,10 @@ Let a manager compare two rules on the same set of approved payouts. Include pre
 
 Success criteria:
 
-- [ ] For approved payouts of $1,000 and $1,000.01 at a $1,000 limit, only the second requires sign-off. Verify $0, reset, a changed backend limit and no approvals. Show an unavailable rate when the denominator is zero.
-- [ ] With the example's 16 approvals, including $1,150, $2,240 and $3,750 above $1,000, moving to $2,500 changes reviews from 3 to 1, oversight from $7,140 to $3,750 and automatic eligibility from $4,936 to $8,326. The summary reports two fewer reviews and $3,390 more eligible.
-- [ ] Both scenarios reconcile to total approved. Changing the slider updates the comparison immediately without submitting a request, changing the waterfall or filtering the simulation to a selected bar.
-- [ ] Vitest checks both directions, unchanged results, threshold equality and keyboard input. Run `npm run check:ts`.
+- [x] For approved payouts of $1,000 and $1,000.01 at a $1,000 limit, only the second requires sign-off. Verify $0, reset, a changed backend limit and no approvals. Show an unavailable rate when the denominator is zero.
+- [x] With the example's 16 approvals, including $1,150, $2,240 and $3,750 above $1,000, moving to $2,500 changes reviews from 3 to 1, oversight from $7,140 to $3,750 and automatic eligibility from $4,936 to $8,326. The summary reports two fewer reviews and $3,390 more eligible.
+- [x] Both scenarios reconcile to total approved. Changing the slider updates the comparison immediately without submitting a request, changing the waterfall or filtering the simulation to a selected bar.
+- [x] Vitest checks both directions, unchanged results, threshold equality and keyboard input. Run `npm run check:ts`.
 
 ### Phase 10 — End-to-end validation and handover
 

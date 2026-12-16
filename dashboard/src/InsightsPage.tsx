@@ -1,3 +1,4 @@
+import { Simulator } from "./Simulator";
 import { Waterfall } from "./Waterfall";
 import { ledger, money, total, type Snapshot } from "./insights";
 import { useJson } from "./useJson";
@@ -42,6 +43,11 @@ export function InsightsPage() {
         awaiting sign-off. All payments are simulated.
       </p>
       <Waterfall rows={rows} />
+      <Simulator
+        key={data.approval_limit}
+        limit={data.approval_limit}
+        rows={rows}
+      />
     </div>
   );
 }

@@ -131,3 +131,29 @@ it("filters by contribution and clears the selection", () => {
   fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
   expect(screen.getAllByRole("link")).toHaveLength(2);
 });
+
+it("simulates the full portfolio locally while a bar is filtered", async () => {
+  const fetchMock = stubApi({
+    [route]: {
+      approval_limit: 1000,
+      claims: [
+        claim,
+        { ...claim, claim_id: "B", payout: 1500, status: "awaiting_signoff" },
+      ],
+    },
+  });
+  render(<InsightsPage />);
+  const input = await screen.findByRole("spinbutton");
+  const chart = screen.getByLabelText("Financial waterfall");
+  fireEvent.click(
+    screen.getByRole("button", { name: /Other unpaid approvals/ }),
+  );
+  const before = chart.textContent;
+  fireEvent.change(input, { target: { value: "2500" } });
+  expect(screen.getByText(/1 fewer review would/)).toBeTruthy();
+  expect(
+    within(screen.getByLabelText("Scenario comparison")).getByText("$1,920.00"),
+  ).toBeTruthy();
+  expect(chart.textContent).toBe(before);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
