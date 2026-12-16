@@ -23,3 +23,5 @@ The agent's first full run of the queue: 15 approved, 6 declined, 3 referred, wi
 ## Insights
 
 Open Insights from the dashboard. GET /api/insights refreshes every three seconds. Total claimed covers all requests. Approved includes paid and unpaid approvals. Paid counts recorded simulated payments. Awaiting sign-off counts payouts still held for a handler.
+
+Select a waterfall bar to see its contributing claims and open a claim by ID. Clear the filter to restore the full list. Negative contributions remove amounts from the running balance. Referrals and waiting claims remain unresolved. Approval adjustments show net differences without assigning causes.

@@ -1,3 +1,4 @@
+import { Waterfall } from "./Waterfall";
 import { ledger, money, total, type Snapshot } from "./insights";
 import { useJson } from "./useJson";
 import "./insights.css";
@@ -40,6 +41,7 @@ export function InsightsPage() {
         {rows.length} claims · Approved includes paid amounts and payouts
         awaiting sign-off. All payments are simulated.
       </p>
+      <Waterfall rows={rows} />
     </div>
   );
 }

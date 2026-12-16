@@ -1,3 +1,6 @@
+import { ledger, waterfall } from "./insights";
+import { Waterfall } from "./Waterfall";
+import { fireEvent } from "@testing-library/react";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { InsightsPage } from "./InsightsPage";
@@ -60,4 +63,71 @@ it("refreshes the paid and held cards after sign-off", async () => {
     "Approved$1,920.00Paid$1,500.00Awaiting sign-off$0.00",
   );
   expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it("reconciles claimed, approved and paid balances", () => {
+  const rows = ledger([
+    { ...claim, amount_claimed: 13812, decision: "decline", payout: 0 },
+    { ...claim, amount_claimed: 1295, decision: "refer", payout: 0 },
+    {
+      ...claim,
+      amount_claimed: 8190,
+      status: "awaiting_signoff",
+      payout: 7140,
+    },
+    { ...claim, amount_claimed: 7253, payout: 4936, paid_amount: 4936 },
+  ]);
+  expect(waterfall(rows).map((stage) => stage.amount)).toEqual([
+    3055000, 0, -1381200, -129500, -336700, 1207600, -714000, 0, 493600,
+  ]);
+});
+it("handles open requests, upward adjustments, unpaid and signed claims", () => {
+  const rows = ledger([
+    {
+      ...claim,
+      status: "waiting",
+      decision: null,
+      payout: null,
+      amount_claimed: 10,
+    },
+    {
+      ...claim,
+      status: "in_progress",
+      decision: null,
+      payout: null,
+      amount_claimed: 20,
+    },
+    { ...claim, amount_claimed: 400 },
+    { ...claim, amount_claimed: 1500, payout: 1500, paid_amount: 1500 },
+  ]);
+  expect(waterfall(rows).map((stage) => stage.amount)).toEqual([
+    193000, -3000, 0, 0, 2000, 192000, 0, -42000, 150000,
+  ]);
+});
+it("filters by contribution and clears the selection", () => {
+  const rows = ledger([
+    {
+      ...claim,
+      amount_claimed: 1950,
+      payout: 1150,
+      status: "awaiting_signoff",
+    },
+    { ...claim, claim_id: "B", amount_claimed: 420 },
+  ]);
+  render(<Waterfall rows={rows} />);
+  fireEvent.click(screen.getByRole("button", { name: /Approval adjustments/ }));
+  expect(
+    within(screen.getByLabelText("Contributing claims")).getByText("-$800.00"),
+  ).toBeTruthy();
+  expect(screen.queryByText("B")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Awaiting sign-off/ }));
+  expect(
+    within(screen.getByLabelText("Contributing claims")).getByText(
+      "-$1,150.00",
+    ),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Total paid/ }));
+  expect(screen.getByText("No matching claims.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+  expect(screen.getAllByRole("link")).toHaveLength(2);
 });

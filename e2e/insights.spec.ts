@@ -19,3 +19,28 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("waterfall supports keyboard, pointer and an empty portfolio", async ({
+  page,
+}) => {
+  await page.route("**/api/insights", async (route) => {
+    await route.fulfill({ json: { claims: [], approval_limit: 1000 } });
+  });
+  await page.goto("/#/insights");
+  const row = page.getByRole("button", { name: /Total claimed/ });
+  await row.focus();
+  await expect(
+    page.getByText("All amounts requested by customers."),
+  ).toBeVisible();
+  await row.press("Enter");
+  await expect(row).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("No matching claims.")).toBeVisible();
+  await page.getByRole("button", { name: /Total paid/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Total paid · 0" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear filter" }).click();
+  await expect(
+    page.getByRole("heading", { name: "All claims · 0" }),
+  ).toBeVisible();
+});

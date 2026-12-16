@@ -183,10 +183,10 @@ The example uses a snapshot of the local pilot. Use repeatable test data for che
 
 Success criteria:
 
-- [ ] Vitest reproduces the example and verifies both subtotals independently against the source rows. Include waiting, in-progress, referred, partially approved, paid after sign-off and approved but unpaid cases.
-- [ ] A $1,950 request approved for $1,150 and awaiting sign-off contributes $800 to adjustments, $1,150 to awaiting sign-off and nothing to paid.
-- [ ] Each selection reconciles to its bar. A zero-value selection with no contributors shows an empty list. Clearing restores all claims.
-- [ ] Verify keyboard and pointer navigation, readable labels without color cues and an empty portfolio in the browser. Run `npm run check:ts`.
+- [x] Vitest reproduces the example and verifies both subtotals independently against the source rows. Include waiting, in-progress, referred, partially approved, paid after sign-off and approved but unpaid cases.
+- [x] A $1,950 request approved for $1,150 and awaiting sign-off contributes $800 to adjustments, $1,150 to awaiting sign-off and nothing to paid.
+- [x] Each selection reconciles to its bar. A zero-value selection with no contributors shows an empty list. Clearing restores all claims.
+- [x] Verify keyboard and pointer navigation, readable labels without color cues and an empty portfolio in the browser. Run `npm run check:ts`.
 
 ### Phase 9 — Approval threshold simulator
 
